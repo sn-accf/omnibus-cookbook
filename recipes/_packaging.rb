@@ -18,48 +18,48 @@
 #
 
 # Include the common recipe
-include_recipe 'omnibus::_common'
+include_recipe "omnibus::_common"
 
 #
 # This recipe is used to install the "packaging" components.
 #
 
 if debian?
-  package 'devscripts'
-  package 'dpkg-dev'
-  package 'ncurses-dev'
-  package 'zlib1g-dev'
-  package 'fakeroot'
+  package "devscripts"
+  package "dpkg-dev"
+  package "ncurses-dev"
+  package "zlib1g-dev"
+  package "fakeroot"
 elsif freebsd?
-  package 'devel/ncurses'
+  package "devel/ncurses"
 elsif rhel?
-  package 'ncurses-devel'
-  package 'rpm-build'
-  package 'zlib-devel'
+  package "ncurses-devel"
+  package "rpm-build"
+  package "zlib-devel"
 
-  if node['platform_version'].satisfies?('>= 7')
+  if node["platform_version"].satisfies?(">= 7")
     # EL 7 split rpm-sign into its own package:  http://cholla.mmto.org/computers/linux/rpm/signing.html
-    package 'rpm-sign'
-  elsif node['platform_version'].satisfies?('~> 6') && (ppc64? || ppc64le?)
+    package "rpm-sign"
+  elsif node["platform_version"].satisfies?("~> 6") && (ppc64? || ppc64le?)
     # EL 6 and later consider glibc-static optional: https://access.redhat.com/solutions/33868
     # The libhugetlbfs build (analytics) requires it.
     # See https://github.com/kaustubh-d/omnibus/commit/41b547817572a8a75d857cfc3562ca819f327761
-    package 'glibc-static'
+    package "glibc-static"
   end
 
   # This script makes unattended rpm signing possible!
-  cookbook_file ::File.join(build_user_home, 'sign-rpm') do
-    source 'sign-rpm'
-    mode '0755'
-    owner node['omnibus']['build_user']
-    group node['omnibus']['build_user_group']
-    mode '0755'
+  cookbook_file ::File.join(build_user_home, "sign-rpm") do
+    source "sign-rpm"
+    mode "0755"
+    owner node["omnibus"]["build_user"]
+    group node["omnibus"]["build_user_group"]
+    mode "0755"
   end
 elsif windows?
-  include_recipe 'wix::default'
-  include_recipe 'windows-sdk::windows_sdk'
+  include_recipe "wix::default"
+  # include_recipe 'windows-sdk::windows_sdk'
 
-  omnibus_env['PATH'] << node['wix']['home']
-  omnibus_env['PATH'] << node['seven_zip']['home']
-  omnibus_env['PATH'] << windows_safe_path_join(ENV['ProgramFiles(x86)'] || ENV['ProgramFiles'], 'Windows Kits', '8.1', 'bin', 'x64')
+  omnibus_env["PATH"] << node["wix"]["home"]
+  omnibus_env["PATH"] << node["seven_zip"]["home"]
+  omnibus_env["PATH"] << windows_safe_path_join(ENV["ProgramFiles(x86)"] || ENV["ProgramFiles"], "Windows Kits", "8.1", "bin", "x64")
 end
